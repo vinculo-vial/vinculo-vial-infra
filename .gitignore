@@ -1,0 +1,9 @@
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+crash.log
+crash.*.log
+# Las claves de producción nunca entran al repo.
+*.env.prod
+*.json.prod

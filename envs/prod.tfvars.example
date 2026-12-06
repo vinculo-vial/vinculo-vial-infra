@@ -1,0 +1,37 @@
+# Copiar a envs/prod.tfvars y completar. No lleva secretos: el token de Docker Hub
+# va en la variable de entorno TF_VAR_dockerhub_token.
+
+environment = "prod"
+aws_region  = "us-east-1"
+
+dockerhub_username = "felaufernandezbottaro"
+
+# Tag de Docker Hub de cada servicio (sin la v).
+image_tags = {
+  gateway      = "1.0.0"
+  identity     = "1.0.0"
+  vehicle      = "1.0.0"
+  alert        = "1.0.0"
+  notification = "1.0.0"
+  audit        = "1.0.0"
+  benefits     = "1.0.0"
+  ia           = "1.0.0"
+  core         = "1.0.0"
+}
+
+# Claves públicas de producción (las privadas van a Secrets Manager con el script).
+jwt_public_key = <<-EOT
+  -----BEGIN PUBLIC KEY-----
+  REEMPLAZAR
+  -----END PUBLIC KEY-----
+EOT
+ia_hpke_public_key = "REEMPLAZAR"
+audit_public_key   = "REEMPLAZAR"
+audit_key_id       = "2026-12"
+
+attestation_source = "google"
+
+ses_sender_email = "REEMPLAZAR@dominio"
+
+# ARN del certificado de ACM para tu dominio. Sin él, solo HTTP.
+# certificate_arn = "arn:aws:acm:us-east-1:123456789012:certificate/..."
