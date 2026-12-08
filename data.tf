@@ -23,8 +23,8 @@ resource "aws_db_instance" "main" {
   instance_class = var.db_instance_class
 
   allocated_storage     = 20
-  max_allocated_storage = 100
-  storage_type          = "gp3"
+  max_allocated_storage = 0 # sin autoescalado: el plan Free cubre 20 GB
+  storage_type          = "gp2"
   storage_encrypted     = true
 
   username = "vv_admin"
@@ -35,15 +35,15 @@ resource "aws_db_instance" "main" {
   publicly_accessible    = false
   multi_az               = var.db_multi_az
 
-  backup_retention_period    = 7
+  backup_retention_period    = var.db_backup_retention_days
   backup_window              = "06:00-07:00"
   maintenance_window         = "sun:07:30-sun:08:30"
   auto_minor_version_upgrade = true
   copy_tags_to_snapshot      = true
 
   deletion_protection       = var.deletion_protection
-  skip_final_snapshot       = false
-  final_snapshot_identifier = "${local.name}-final"
+  skip_final_snapshot       = !var.deletion_protection
+  final_snapshot_identifier = var.deletion_protection ? "${local.name}-final" : null
 }
 
 resource "random_password" "mq" {

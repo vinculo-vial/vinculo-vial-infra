@@ -1,7 +1,3 @@
-resource "random_id" "bucket_suffix" {
-  byte_length = 4
-}
-
 locals {
   name          = "vinculo-vial-${var.environment}"
   namespace     = "${var.environment}.vinculo-vial.internal"
@@ -11,9 +7,11 @@ locals {
   ecr_registry  = "${local.account_id}.dkr.ecr.${var.aws_region}.amazonaws.com"
 
   # Los buckets los crea y configura Core (Object Lock solo se habilita al crear
-  # el bucket). Terraform fija el nombre y da los permisos.
-  evidence_bucket = "vinculo-vial-evidence-${var.environment}-${random_id.bucket_suffix.hex}"
-  audit_bucket    = "vinculo-vial-audit-${var.environment}-${random_id.bucket_suffix.hex}"
+  # el bucket). Terraform fija el nombre y da los permisos. El sufijo sale de la
+  # cuenta, así que es el mismo después de un destroy: Core reusa los buckets.
+  bucket_suffix   = substr(sha256(local.account_id), 0, 8)
+  evidence_bucket = "vinculo-vial-evidence-${var.environment}-${local.bucket_suffix}"
+  audit_bucket    = "vinculo-vial-audit-${var.environment}-${local.bucket_suffix}"
 
   db_services    = ["notification", "vehicle", "alert", "identity", "audit", "benefits"]
   mq_services    = ["core", "notification", "vehicle", "alert", "identity", "audit", "benefits", "ia"]

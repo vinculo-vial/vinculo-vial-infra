@@ -71,7 +71,7 @@ locals {
 resource "aws_secretsmanager_secret" "infra" {
   for_each                = toset(local.infra_secret_services)
   name                    = "${local.secret_prefix}/infra/${each.key}"
-  recovery_window_in_days = 7
+  recovery_window_in_days = 0
 }
 
 resource "aws_secretsmanager_secret_version" "infra" {
@@ -85,7 +85,7 @@ resource "aws_secretsmanager_secret_version" "infra" {
 # Contraseñas que usa la tarea db-init para crear los usuarios y las bases.
 resource "aws_secretsmanager_secret" "db_init" {
   name                    = "${local.secret_prefix}/infra/db-init"
-  recovery_window_in_days = 7
+  recovery_window_in_days = 0
 }
 
 resource "aws_secretsmanager_secret_version" "db_init" {
@@ -100,13 +100,13 @@ resource "aws_secretsmanager_secret_version" "db_init" {
 resource "aws_secretsmanager_secret" "app" {
   for_each                = toset(local.app_secret_services)
   name                    = "${local.secret_prefix}/app/${each.key}"
-  recovery_window_in_days = 7
+  recovery_window_in_days = 0
 }
 
 resource "aws_secretsmanager_secret" "file" {
   for_each                = toset(local.file_secrets)
   name                    = "${local.secret_prefix}/files/${each.key}"
-  recovery_window_in_days = 7
+  recovery_window_in_days = 0
 }
 
 # ── Email (SES por SMTP) ──────────────────────────────────────────────────────
@@ -142,7 +142,7 @@ resource "aws_iam_access_key" "ses_smtp" {
 resource "aws_secretsmanager_secret" "dockerhub" {
   # ECR exige este prefijo en el nombre.
   name                    = "ecr-pullthroughcache/${local.name}-docker-hub"
-  recovery_window_in_days = 7
+  recovery_window_in_days = 0
 }
 
 resource "aws_secretsmanager_secret_version" "dockerhub" {

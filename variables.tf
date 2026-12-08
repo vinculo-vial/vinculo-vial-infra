@@ -136,9 +136,15 @@ variable "task_sizes" {
 }
 
 variable "db_instance_class" {
-  description = "Clase de la instancia de RDS."
+  description = "Clase de la instancia de RDS. El plan Free de AWS solo admite db.t4g.micro y db.t3.micro."
   type        = string
-  default     = "db.t4g.small"
+  default     = "db.t4g.micro"
+}
+
+variable "db_backup_retention_days" {
+  description = "Días de backups automáticos de RDS. El plan Free limita este valor; 0 los desactiva."
+  type        = number
+  default     = 1
 }
 
 variable "db_multi_az" {
