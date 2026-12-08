@@ -15,8 +15,8 @@ resource "random_password" "admin_api_key" {
 }
 
 locals {
-  rabbitmq_url = replace(
-    aws_mq_broker.main.instances[0].endpoints[0],
+  rabbitmq_url = var.hibernate ? "" : replace(
+    aws_mq_broker.main[0].instances[0].endpoints[0],
     "amqps://",
     "amqps://${local.mq_user}:${random_password.mq.result}@",
   )

@@ -143,5 +143,32 @@ curl.exe -H "X-Admin-Api-Key: $key" http://127.0.0.1:8083/...
 **SES:** una cuenta nueva arranca en modo sandbox y solo envía a direcciones verificadas. Para enviar a
 cualquier usuario, pedí acceso de producción en la consola de SES.
 
-**Bajar todo:** poné `deletion_protection = false` en el tfvars, aplicá y corré `terraform destroy`.
+## Hibernar y despertar
+
+Para no gastar el crédito del plan Free cuando no se usa el entorno. Desde la raíz del repo:
+
+```powershell
+.\scripts\hibernar.ps1     # muestra el plan, pide confirmación y detiene RDS
+.\scripts\despertar.ps1    # sin confirmaciones: vuelve a dejar todo andando
+```
+
+| Al hibernar | Qué |
+|---|---|
+| Se conserva | RDS con sus datos (detenida), secretos, ALB (el CNAME no cambia), certificado, SES, el resto de la red, logs y buckets |
+| Se destruye | El broker de Amazon MQ (con los mensajes que tenga en cola), el NAT gateway y su IP elástica (al despertar la IP de salida es otra) |
+| Se apaga | Los servicios de ECS quedan en 0 tareas: la API no responde |
+
+| Estado | Costo aproximado |
+|---|---|
+| Hibernado | US$ 1,30 por día |
+| Encendido | US$ 11–12 por día |
+
+- AWS enciende sola una RDS que lleva 7 días detenida. Volvé a correr `hibernar.ps1`: solo la detiene.
+- `envs/prod.tfvars` no define `hibernate`. Con el stack hibernado, cualquier `terraform apply` manual tiene
+  que llevar `-var="hibernate=true"`; sin eso, vuelve a crear el broker y el NAT y enciende los servicios.
+- `despertar.ps1` es para un stack hibernado. Con el stack encendido deja los servicios en 0 mientras corre.
+
+## Bajar todo
+
+Poné `deletion_protection = false` en el tfvars, aplicá y corré `terraform destroy`.
 Los buckets que creó Core no se borran (Object Lock); los secretos quedan 7 días recuperables.

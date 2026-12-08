@@ -49,13 +49,27 @@ resource "aws_route_table_association" "public" {
 }
 
 # Un solo NAT: salida a internet de las tareas (FCM, Play Integrity, SES, imágenes).
+moved {
+  from = aws_eip.nat
+  to   = aws_eip.nat[0]
+}
+
+moved {
+  from = aws_nat_gateway.main
+  to   = aws_nat_gateway.main[0]
+}
+
 resource "aws_eip" "nat" {
+  count = var.hibernate ? 0 : 1
+
   domain = "vpc"
   tags   = { Name = "${local.name}-nat" }
 }
 
 resource "aws_nat_gateway" "main" {
-  allocation_id = aws_eip.nat.id
+  count = var.hibernate ? 0 : 1
+
+  allocation_id = aws_eip.nat[0].id
   subnet_id     = aws_subnet.public[0].id
   tags          = { Name = local.name }
 
@@ -65,9 +79,13 @@ resource "aws_nat_gateway" "main" {
 resource "aws_route_table" "private" {
   vpc_id = aws_vpc.main.id
 
-  route {
-    cidr_block     = "0.0.0.0/0"
-    nat_gateway_id = aws_nat_gateway.main.id
+  # En hibernación la ruta queda en AWS como blackhole; al despertar apunta al NAT nuevo.
+  dynamic "route" {
+    for_each = aws_nat_gateway.main
+    content {
+      cidr_block     = "0.0.0.0/0"
+      nat_gateway_id = route.value.id
+    }
   }
 
   tags = { Name = "${local.name}-private" }

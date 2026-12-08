@@ -120,6 +120,12 @@ variable "start_services" {
   default     = true
 }
 
+variable "hibernate" {
+  description = "true destruye el broker y el NAT y deja los servicios en 0. Se conservan RDS, secretos, ALB y DNS."
+  type        = bool
+  default     = false
+}
+
 variable "desired_counts" {
   description = "Tareas por servicio. El que no figura corre con 1."
   type        = map(number)

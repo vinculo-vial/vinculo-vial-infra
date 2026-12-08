@@ -107,7 +107,7 @@ resource "aws_ecs_service" "svc" {
   name            = each.key
   cluster         = aws_ecs_cluster.main.id
   task_definition = aws_ecs_task_definition.svc[each.key].arn
-  desired_count   = var.start_services ? lookup(var.desired_counts, each.key, 1) : 0
+  desired_count   = var.start_services && !var.hibernate ? lookup(var.desired_counts, each.key, 1) : 0
   launch_type     = "FARGATE"
   propagate_tags  = "SERVICE"
 
