@@ -55,7 +55,14 @@ locals {
   mq_user = "vinculovial"
 }
 
+moved {
+  from = aws_mq_broker.main
+  to   = aws_mq_broker.main[0]
+}
+
 resource "aws_mq_broker" "main" {
+  count = var.hibernate ? 0 : 1
+
   broker_name                = local.name
   engine_type                = "RabbitMQ"
   engine_version             = var.mq_engine_version
