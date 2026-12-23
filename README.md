@@ -172,3 +172,20 @@ Para no gastar el crédito del plan Free cuando no se usa el entorno. Desde la r
 
 Poné `deletion_protection = false` en el tfvars, aplicá y corré `terraform destroy`.
 Los buckets que creó Core no se borran (Object Lock); los secretos quedan 7 días recuperables.
+
+### Borrar todo con el script
+
+`scripts/destruir-todo.ps1` hace el destroy y borra también lo que vive fuera de Terraform: los buckets
+`vinculo-vial-*` (con versiones y Object Lock), los repos `docker-hub/*` de ECR, el certificado de ACM, las
+identidades de SES y, al final, el bucket del state. Funciona con el stack hibernado o despierto.
+
+```powershell
+.\scripts\destruir-todo.ps1                          # simulacro: solo lecturas, muestra qué borraría
+.\scripts\destruir-todo.ps1 -Confirmar               # borra todo, menos las identidades de SES
+.\scripts\destruir-todo.ps1 -Confirmar -IncluirSES   # borra también las identidades de SES
+```
+
+- **Es irreversible.** Corré primero el simulacro y revisalo. No hay confirmación adicional: `-Confirmar` borra.
+- Si Terraform deja algo (cluster, RDS, broker, ALB, NAT, secretos o log groups), el script lo informa y corta antes de tocar los buckets y el del state. Se puede volver a correr.
+- Los objetos con retención COMPLIANCE o legal hold no se pueden borrar: el script informa el bucket y cuántos quedan, y sigue con el próximo.
+- Al terminar imprime un resumen y los pendientes manuales: borrar en Namecheap el CNAME `api` y el de validación de ACM, y desactivar y borrar las access keys de IAM.
