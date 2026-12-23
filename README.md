@@ -2,6 +2,30 @@
 
 Infraestructura de Vínculo Vial en AWS, con Terraform.
 
+> Proyecto de tesis (UADE) finalizado en diciembre de 2026. El repo queda como referencia: con los pasos de
+> abajo se puede volver a desplegar todo en una cuenta nueva.
+
+## Arquitectura
+
+```mermaid
+flowchart LR
+    app["App Android"] -- "HTTPS" --> alb["Application Load Balancer<br/>subredes públicas"]
+    subgraph privada["VPC · subredes privadas"]
+        kong["Kong<br/>ECS Fargate"]
+        svc["identity · vehicle · alert · notification<br/>audit · benefits · ia<br/>ECS Fargate + Cloud Map"]
+        rds[("RDS PostgreSQL")]
+        mq[("Amazon MQ<br/>RabbitMQ")]
+        kong --> svc
+        svc --> rds
+        svc --> mq
+    end
+    alb --> kong
+    svc --> s3[("S3<br/>evidencia y Audit")]
+    svc --> sm["Secrets Manager"]
+    svc --> ses["SES · SMTP"]
+    ecr["ECR<br/>caché de Docker Hub"] -.-> svc
+```
+
 ## Qué crea
 
 | Pieza | Servicio de AWS |
